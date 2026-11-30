@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI应用吧 | 短剧创作工作台 · 小说到分镜提示词的六阶段流水线 | Drama Studio</title>
+<meta name="description" content="Drama Studio 短剧创作工作台：导入小说或一句创意，依次产出大纲、角色、美术、剧本、排演、分镜，六个阶段共 60 道确定性质量门，交付逐镜 H3 提示词与投产包；图片视频通道可接 ComfyUI 或自己的中转 API。">
+<meta name="theme-color" content="#080B12">
+<link rel="canonical" href="https://abo123456789.github.io/dj/workbench.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="短剧创作工作台 · 小说到分镜提示词">
+<meta property="og:description" content="六阶段 Agent 流水线，60 道确定性质量门，逐镜提示词投产包。">
+<meta property="og:image" content="./assets/img/ui-storyboard.jpg">
+            <link rel="icon" type="image/png" href="../images/001.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230B101B'/%3E%3Crect x='10' y='14' width='44' height='30' rx='5' fill='none' stroke='%23F6B84E' stroke-width='4'/%3E%3Cpath d='M10 24h44M22 14v10M42 14v10' stroke='%23F6B84E' stroke-width='4'/%3E%3Cpath d='M30 48l4 8' stroke='%23F6B84E' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="./assets/img/icon.svg">
+<link rel="stylesheet" href="./assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="./index.html" aria-label="Drama Studio 首页">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M10 24h44M22 14v10M42 14v10" stroke="currentColor" stroke-width="4"/><path d="M30 48l4 8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      <span><b>Drama Studio</b><span>连珠智能科技有限公司 · AI 短剧创作工作台</span></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="./index.html">首页</a>
+      <a href="./workbench.html" aria-current="page">短剧工作台</a>
+      <a href="./subtitles.html">多语言字幕</a>
+      <a href="./index.html#gallery">界面实拍</a>
+      <a href="./index.html#deploy">部署与引擎</a>
+      <a href="./index.html#faq">常见问题</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn sm ghost" href="../index.html">返回工具导航</a>
+      <a class="btn sm primary" href="./index.html#contact">获取方案</a>
+      <button class="menu-btn" aria-label="打开菜单" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <div class="crumb"><a href="./index.html">首页</a> / 短剧创作工作台</div>
+    <span class="eyebrow">核心一 · 短剧创作工作台</span>
+    <h1>六个阶段，把<em>小说</em>落成<em>能开机的分镜</em></h1>
+    <p class="lead">
+      不是"一键生成一段视频"，而是一条有结构、有校验、可回退的生产线。
+      每个阶段产出一份可编辑的 JSON 资产，下一阶段严格对账上一阶段；
+      最终交付的是逐镜画面提示词与逐段 H3 视频提示词，直接给生成端投产。
+    </p>
+    <div class="kv">
+      <div><b>6</b><span>创作阶段（可单独重跑）</span></div>
+      <div><b>60</b><span>确定性质量门</span></div>
+      <div><b>≤15s</b><span>单段一次生成上限</span></div>
+      <div><b>2–5s</b><span>单切建议时长</span></div>
+    </div>
+  </div>
+
+  <!-- 阶段详解 -->
+  <section class="tight" id="stages" style="padding-top:20px">
+    <div class="wrap">
+
+      <article class="stage-detail">
+        <div class="sd-txt">
+          <span class="sd-num">STAGE 01 / OUTLINE</span>
+          <h3>大纲：先决定怎么改，再决定拍什么</h3>
+          <p>读原文后给出改编说明、人物表、爽点表、分集梗概与资产清单。集数、单集时长、画幅、节奏要求都作为参数进入生成，而不是靠提示词碰运气。</p>
+          <ul class="sd-list">
+            <li>14 道门：主角组人数、主场景上限随集数动态、爽点间隔 ≤3 集、第 1 集必须有钩子、大爆点不压最后一集</li>
+            <li>体检模式：贴一份现成大纲，只跑质量门出诊断，不强制重写</li>
+            <li>评审报告：KPI 带、爽点时间轴（空档标在轴上）、每集调度矩阵</li>
+          </ul>
+        </div>
+        <figure class="shot" style="margin:0">
+          <div class="shot-bar"><i></i><i></i><i></i><span>大纲阶段 · 示例《渡口》</span></div>
+          <img src="./assets/img/ui-outline.jpg" alt="大纲阶段界面：改编参数、人物表、爽点与风险" loading="lazy" width="1440" height="900">
+        </figure>
+      </article>
+
+      <article class="stage-detail">
+        <div class="sd-txt">
+          <span class="sd-num">STAGE 02 / CAST</span>
+          <h3>角色：一段话描述，落成一整套定妆资产</h3>
+          <p>把人物拆成分层字段（外形、气质、动机、音色），先出一张正面全身锚点，其余视图只参考这张锚点生成，保证同一个人跨集不换脸。</p>
+          <ul class="sd-list">
+            <li>锚点派生：大头照、90° 侧面、背面、细节条、45° 大头照</li>
+            <li>每张图带标识，可单独重出；重出后自动标出哪些派生图已过期</li>
+            <li>音色提示词与台词本同页，可直接进语音合成链路</li>
+          </ul>
+        </div>
+        <figure class="shot" style="margin:0">
+          <div class="shot-bar"><i></i><i></i><i></i><span>角色阶段 · 主角画像与形象提示词</span></div>
+          <img src="./assets/img/ui-characters.jpg" alt="角色阶段界面：人物画像、性格标签、形象提示词与出锚点按钮" loading="lazy" width="1440" height="900">
+        </figure>
+      </article>
+
+      <article class="stage-detail">
+        <div class="sd-txt">
+          <span class="sd-num">STAGE 03 / ART</span>
+          <h3>美术：场景与道具都是生成资产</h3>
+          <p>每个场景写设计意图、一致性锚点、光照时段变体与空景提示词；叙事道具写戏剧功能、状态变体与尺度参照。全部为"可抠、可复用、可长一样"而设计。</p>
+          <ul class="sd-list">
+            <li>10 道门：锚点 3–5 条、无人无手、白底可抠、尺度短语进提示词、提示词语言统一</li>
+            <li>场景四方位 + 俯视平面图，供排演阶段认物件与站位</li>
+            <li>道具设定图与场景设定图分别归档，报告页可直接嵌图评审</li>
+          </ul>
+        </div>
+        <figure class="shot" style="margin:0">
+          <div class="shot-bar"><i></i><i></i><i></i><span>美术阶段 · 场景设定卡</span></div>
+          <img src="./assets/img/ui-art.jpg" alt="美术阶段界面：场景设定卡、锚点与空景提示词" loading="lazy" width="1440" height="900">
+        </figure>
+      </article>
+
+      <article class="stage-detail">
+        <div class="sd-txt">
+          <span class="sd-num">STAGE 04 / SCRIPT</span>
+          <h3>剧本：管戏，不管拍</h3>
+          <p>把梗概落成场次与节拍流——动作节拍与台词行交替，台词逐句带说话人与语气。时长不是估的：按语速与节拍数确定性折算。</p>
+          <ul class="sd-list">
+            <li>10 道门：每集时长在目标 ±15%、单句 ≤35 字、说话人合法、每集钩子悬念落纸、钩子在前 3 拍内兑现</li>
+            <li>按角色聚合的台词本，一页配齐音色提示词，可直接跑配音</li>
+            <li>本阶段不分镜头、无镜号——那是分镜阶段的职责</li>
+          </ul>
+        </div>
+        <figure class="shot" style="margin:0">
+          <div class="shot-bar"><i></i><i></i><i></i><span>剧本阶段 · 场次与节拍</span></div>
+          <img src="./assets/img/ui-script.jpg" alt="剧本阶段界面：场次结构、节拍与逐句台词" loading="lazy" width="1440" height="900">
+        </figure>
+      </article>
+
+      <article class="stage-detail">
+        <div class="sd-txt">
+          <span class="sd-num">STAGE 05 / STAGING</span>
+          <h3>排演：每一场的开场站位先站对</h3>
+          <p>从场景图里认出能站能坐的东西（推算到俯视平面），再按剧本排出谁在哪件东西的哪一侧、坐还是站、面朝哪、有没有群演。站位可在图上拖动调整。</p>
+          <ul class="sd-list">
+            <li>8 道门：出场人物不多不少、在场的人都落在认出来的物件上、同一侧不叠人、群演写明在哪</li>
+            <li>程序写出每场开场走位句，分镜这一段第一句照抄它</li>
+            <li>避免"两个人隔着河说话"这类站位错误进入生成</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="stage-detail">
+        <div class="sd-txt">
+          <span class="sd-num">STAGE 06 / STORYBOARD</span>
+          <h3>分镜：段 → 切 → 关键帧，三层结构</h3>
+          <p>段是一次视频生成（≤15 秒），段内 2–5 秒一个剪切，每切一张关键帧。每段自带一条按 MiniMax H3 口径写的视频提示词：对齐指令与切点时刻由分镜结构推导，逐字对账。</p>
+          <ul class="sd-list">
+            <li>18 道门：节拍全覆盖且连续、台词装得进分镜、改镜头长度后整条时间轴自动对齐、台词逐字进对白块、视频提示词不含角色名</li>
+            <li>提示词语言可切英文或整篇转中文，与镜头配方对账为可选第 18 道门</li>
+            <li>一键生成缺失分镜图、一键生成图片和视频，队列重启续跑</li>
+          </ul>
+        </div>
+        <figure class="shot" style="margin:0">
+          <div class="shot-bar"><i></i><i></i><i></i><span>分镜阶段 · 段列表与时长对账</span></div>
+          <img src="./assets/img/ui-storyboard.jpg" alt="分镜阶段界面：10 段列表、时长对账表、质量门与导出按钮" loading="lazy" width="1440" height="900">
+        </figure>
+      </article>
+    </div>
+  </section>
+
+  <!-- 交付物 -->
+  <section id="deliver">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">交付物</span>
+        <h2>跑完分镜，你手里拿到什么</h2>
+      </div>
+      <div class="grid c3">
+        <div class="card rv"><span class="ico">▣</span><h4>结构化资产</h4><p><code class="mono">outline / cast / art / script / staging / storyboard</code> 六份 JSON，字段有合同校验，可版本化、可 diff、可交给别的服务消费。</p></div>
+        <div class="card rv"><span class="ico">⤓</span><h4>H3 投产包</h4><p>每段一条完整视频提示词（含对齐指令、切点时刻、逐字台词块），附按序号排列的分镜图清单，导出即用。</p></div>
+        <div class="card rv"><span class="ico">⤓</span><h4>Seedance 投产包</h4><p>镜头正文按 Seedance 口径重写：中文非空、不写时间与镜头编号、不含协议符号，另出一包。</p></div>
+        <div class="card rv"><span class="ico">⌗</span><h4>评审报告</h4><p>每个阶段一份单页 HTML：KPI 带、时间轴、调度矩阵、质量门面板，可直接发给不装软件的人看。</p></div>
+        <div class="card rv"><span class="ico">⛁</span><h4>素材库</h4><p>角色三视图、场景与道具设定图、分镜关键帧、片段视频分目录归档，历史版本按时间戳保留。</p></div>
+        <div class="card rv"><span class="ico">↺</span><h4>可回退</h4><p>撤销快照在每个阶段自动留档；资产库删除进回收站，不直接物理删除。</p></div>
+      </div>
+      <p class="note" style="margin-top:24px">
+        <b>口径统一：</b>画幅（16:9 / 9:16）、单集时长、提示词语言、段长上限这些参数在项目层设定一次，
+        六个阶段逐级对账；改上游会标出下游哪些产物已过期，而不是悄悄沿用旧结果。
+      </p>
+    </div>
+  </section>
+
+  <!-- 快速开始 -->
+  <section class="tight" id="start">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">上手</span>
+        <h2>三步跑通第一个项目</h2>
+      </div>
+      <div class="flow rv" style="grid-template-columns:repeat(3,1fr)">
+        <div class="step"><b>接一个文本模型</b><small>设置页填 OpenAI 兼容的 baseUrl 与 Key，点"测试连通"确认；示例项目免配置。</small></div>
+        <div class="step"><b>导入原文建项目</b><small>粘贴小说或一句创意，选竖屏 9:16 / 横屏 16:9，确定集数与单集时长。</small></div>
+        <div class="step"><b>一键全流程到分镜</b><small>批量生产页启动流水线，六阶段按依赖顺序跑，缺哪补哪，失败停在断点。</small></div>
+      </div>
+      <div class="grid c2" style="margin-top:24px">
+        <div class="card rv"><span class="ico">⚙</span><h4>接生成引擎（可选）</h4><p>ComfyUI 填地址后点"自动探测"，读出模型清单并回填该用的模板；也可用中转 API 或 mock 通道先验证流程。</p></div>
+        <div class="card rv"><span class="ico">▶</span><h4>出图出片</h4><p>分镜页"一键生成缺失分镜图"→"一键生成图片和视频"，任务入队即锁定模型与画幅，重启后接着跑。</p></div>
+      </div>
+      <div class="cta rv" style="margin-top:34px">
+        <h2>想看完整链路怎么跑？</h2>
+        <p>载入示例《渡口》即可逐阶段查看真实产物；也可以直接了解多语言字幕生成如何接在成片之后。</p>
+        <div class="row">
+          <a class="btn primary lg" href="./subtitles.html">多语言字幕生成 →</a>
+          <a class="btn lg" href="./index.html#contact">获取部署包</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="f-grid">
+      <div class="f-about">
+        <a class="logo" href="./index.html"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M10 24h44M22 14v10M42 14v10" stroke="currentColor" stroke-width="4"/><path d="M30 48l4 8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><span><b>Drama Studio</b><span>连珠智能科技有限公司 · AI 短剧创作工作台</span></span></a>
+        <p>AIGC 方向的企业化内容生产方案：短剧创作工作台、多语言字幕生成，以及配套的语音合成与数字人能力。</p>
+      </div>
+      <div>
+        <h5>产品</h5>
+        <a href="./workbench.html">短剧创作工作台</a>
+        <a href="./subtitles.html">多语言字幕生成</a>
+        <a href="./index.html#deploy">部署与引擎</a>
+        <a href="./index.html#quality">质量门体系</a>
+      </div>
+      <div>
+        <h5>生态</h5>
+        <a href="../dh/index.html">AI 数字人</a>
+        <a href="../dh/tts.html">AI 语音合成</a>
+        <a href="../contents/">AI 提示词库</a>
+        <a href="../index.html">工具导航首页</a>
+      </div>
+      <div>
+        <h5>支持</h5>
+        <a href="./index.html#faq">常见问题</a>
+        <a href="./privacy.html">隐私与数据说明</a>
+        <a href="https://space.bilibili.com/1796599992" target="_blank" rel="noopener">官方 · AI应用吧</a>
+        <a href="mailto:abcdef123456chen@gmail.com">联系我们</a>
+      </div>
+    </div>
+    <div class="f-bottom">
+      <span>© <span data-year>2026</span> 连珠智能科技有限公司 · 本页面截图均来自本地运行的产品实例</span>
+      <span><a href="./privacy.html">隐私与数据说明</a> · <a href="../LICENSE.rst">开源许可</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="./assets/js/main.js" defer></script>
+</body>
+</html>

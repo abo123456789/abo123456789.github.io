@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI应用吧 | 多语言字幕生成 · 从成片到海外发行可用 | Drama Studio</title>
+<meta name="description" content="Drama Studio 多语言字幕生成：语音识别、智能断句与时间轴对齐、人名与术语表锁定、多语种翻译、字幕规范体检，输出 SRT / ASS / VTT / JSON 或 FFmpeg 压制硬字幕，支持按集批量与双语字幕。">
+<meta name="keywords" content="多语言字幕, 字幕翻译, SRT生成, 硬字幕压制, 短剧出海, 字幕规范, CPS, 术语表, ASR">
+<meta name="theme-color" content="#080B12">
+<link rel="canonical" href="https://abo123456789.github.io/dj/subtitles.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="多语言字幕生成 · 从成片到海外发行可用">
+<meta property="og:description" content="识别、断句、术语锁定、翻译、规范体检，一次产出多语种字幕文件与硬字幕成片。">
+<meta property="og:image" content="./assets/img/demo-vertical.jpg">
+            <link rel="icon" type="image/png" href="../images/001.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230B101B'/%3E%3Crect x='10' y='14' width='44' height='30' rx='5' fill='none' stroke='%23F6B84E' stroke-width='4'/%3E%3Cpath d='M10 24h44M22 14v10M42 14v10' stroke='%23F6B84E' stroke-width='4'/%3E%3Cpath d='M30 48l4 8' stroke='%23F6B84E' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="./assets/img/icon.svg">
+<link rel="stylesheet" href="./assets/css/style.css">
+<style>
+  .sub-grid { display: grid; grid-template-columns: 340px 1fr; gap: 26px; align-items: start; }
+  .lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .lang { border: 1px solid var(--line-soft); border-radius: 11px; padding: 11px 14px; background: rgba(18, 26, 40, .66); }
+  .lang b { display: block; font-size: 15px; color: var(--ink); }
+  .lang span { font-size: 12px; color: var(--dim-2); font-family: var(--mono); }
+  .flow5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  @media (max-width: 1080px) { .sub-grid { grid-template-columns: 1fr; } .flow5 { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="./index.html" aria-label="Drama Studio 首页">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M10 24h44M22 14v10M42 14v10" stroke="currentColor" stroke-width="4"/><path d="M30 48l4 8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      <span><b>Drama Studio</b><span>连珠智能科技有限公司 · AI 短剧创作工作台</span></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="./index.html">首页</a>
+      <a href="./workbench.html">短剧工作台</a>
+      <a href="./subtitles.html" aria-current="page">多语言字幕</a>
+      <a href="./index.html#gallery">界面实拍</a>
+      <a href="./index.html#deploy">部署与引擎</a>
+      <a href="./index.html#faq">常见问题</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn sm ghost" href="../index.html">返回工具导航</a>
+      <a class="btn sm primary" href="./index.html#contact">获取方案</a>
+      <button class="menu-btn" aria-label="打开菜单" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <div class="crumb"><a href="./index.html">首页</a> / 多语言字幕生成</div>
+    <span class="eyebrow" style="color:var(--blue)">核心二 · 多语言字幕生成</span>
+    <h1>成片之后，<em style="color:var(--blue)">一集变 N 个语种</em></h1>
+    <p class="lead">
+      字幕不是"把台词翻一遍"。断句是否贴合口型节奏、人名译法是否全剧一致、
+      每秒字符数是否超平台限制——这些决定能不能直接发行。
+      这条流水线把这五件事做成可重复、可校验的批处理。
+    </p>
+    <div class="kv">
+      <div><b>5</b><span>道工序（识别到导出）</span></div>
+      <div><b>40+</b><span>目标语种（以接入模型为准）</span></div>
+      <div><b>4</b><span>字幕格式 + 硬字幕</span></div>
+      <div><b>批</b><span>按集 / 按项目并行</span></div>
+    </div>
+  </div>
+
+  <!-- 效果演示 -->
+  <section class="tight" id="demo">
+    <div class="wrap">
+      <figure class="shot rv" style="margin:0 0 26px">
+        <div class="shot-bar"><i></i><i></i><i></i><span>字幕工坊 · 识别、翻译、样式、导出一体界面</span></div>
+        <img src="./assets/img/ui-subtitles.png" alt="字幕工坊界面实拍：左侧素材与字幕样式设置，中间竖屏预览，右侧逐句时间轴编辑，底部批量生成队列" loading="lazy" width="1870" height="926">
+        <figcaption class="shot-cap">拖入视频或音频即可批量识别；字号、位置、描边、原字幕处理逐项可调，改完直接导出字幕文件或烧录视频。</figcaption>
+      </figure>
+      <div class="sub-grid">
+        <figure class="frame rv" style="margin:0">
+          <img src="./assets/img/demo-vertical.jpg" alt="竖屏短剧画面，底部叠加中英双语字幕" loading="lazy" width="705" height="1254">
+          <span class="badge">9:16 · 双语硬字幕</span>
+          <figcaption class="sub">
+            渡船离岸的时候，雾已经漫上来了。
+            <span class="l2">By the time the ferry left shore, the fog had already closed in.</span>
+          </figcaption>
+        </figure>
+        <div>
+          <div class="demo rv">
+            <div class="demo-head"><i></i>渡口_E01_zh-Hant.srt · 规范体检通过 · 首句时间轴已归零</div>
+<pre><span class="n">1</span>
+<span class="t">00:00:00,000 --> 00:00:03,840</span>
+渡船离岸的时候，雾已经漫上来了。
+
+<span class="n">2</span>
+<span class="t">00:00:03,840 --> 00:00:07,520</span>
+她抱着那只旧皮箱，一句话也没说。
+
+<span class="n">3</span>
+<span class="t">00:00:07,520 --> 00:00:11,200</span>
+「北上的县城，真的有人等吗？」
+
+<span class="n">4</span>
+<span class="t">00:00:11,200 --> 00:00:14,880</span>
+老周没有回答，只是把竹篙撑得更深了些。</pre>
+          </div>
+          <div class="grid c3" style="margin-top:18px">
+            <div class="card rv"><span class="ico" style="color:var(--blue)">⌁</span><h4>断句跟口型</h4><p>按语流与停顿切句，不做机械等分；单行长度与停留时间同时受约束。</p></div>
+            <div class="card rv"><span class="ico" style="color:var(--blue)">⛁</span><h4>术语锁定</h4><p>人名表 / 地名表 / 术语表一次配置，全剧各语种复用，不出现三种译法。</p></div>
+            <div class="card rv"><span class="ico" style="color:var(--blue)">✓</span><h4>交付即合规</h4><p>时间轴不重叠、行数与每行字数、CPS 上限、标点清理，逐项体检后再导出。</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 五道工序 -->
+  <section id="pipeline">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow" style="color:var(--blue)">流水线</span>
+        <h2>五道工序，每一步都有产物可查</h2>
+        <p class="lead">输入一个视频或一段音频，中间每一步都可以人工介入；不是黑盒一次吐出，而是可校对的生产线。</p>
+      </div>
+      <div class="flow5 rv">
+        <div class="step"><b>01 语音识别</b><small>直接从视频抽音轨，或接收 wav / mp3 / m4a / aac / flac / ogg，逐句带时间戳输出。</small></div>
+        <div class="step"><b>02 断句与对齐</b><small>合并碎句、拆长句，时间轴重排到不重叠；首句归零，尾部留呼吸。</small></div>
+        <div class="step"><b>03 术语与人名</b><small>加载术语表做强制替换，未登录的新词标出来等你确认，避免漂移。</small></div>
+        <div class="step"><b>04 多语种翻译</b><small>一次配置目标语种，逐条翻译并保留原文对照，方便母语者抽查。</small></div>
+        <div class="step"><b>05 校对与导出</b><small>规范体检通过后导出字幕文件，或直接 FFmpeg 压制硬字幕成片。</small></div>
+      </div>
+
+      <div class="tbl-wrap rv" style="margin-top:26px">
+        <table>
+          <thead><tr><th style="width:20%">输出</th><th style="width:26%">用途</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><b>SRT</b></td><td>平台上传、通用交付</td><td>默认格式，纯文本时间轴，兼容性最好；已做标点清理与行数控制。</td></tr>
+            <tr><td><b>ASS</b></td><td>样式化字幕、双语排版</td><td>保留字体、位置、颜色与描边设定，适合上下双语与角色色标。</td></tr>
+            <tr><td><b>VTT</b></td><td>网页播放器、 HLS 分发</td><td>可直接挂进 Web 播放器做多语种切换。</td></tr>
+            <tr><td><b>JSON</b></td><td>进剪辑软件、二次加工</td><td>逐条含起止时间、原文、译文、置信度，便于程序化校对。</td></tr>
+            <tr><td><b>硬字幕视频</b></td><td>直接投放、防盗用</td><td>FFmpeg 压制，保留原音轨；支持竖屏 9:16 与横屏 16:9 安全区。</td></tr>
+          </tbody>
+        </table>
+        <div class="tbl-note">同一集可一次产出多语种 × 多格式组合，按 <code class="mono">项目/集/语种</code> 归档。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 语种 -->
+  <section class="tight" id="langs">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow" style="color:var(--blue)">语种覆盖</span>
+        <h2>常见出海目标语种</h2>
+        <p class="lead">语种范围由接入的翻译模型决定，下表为已验证的常用目标；RTL 语种（阿拉伯语、希伯来语）会额外做排版方向与换行校验。</p>
+      </div>
+      <div class="lang-grid rv">
+        <div class="lang"><b>简体中文</b><span>zh-Hans</span></div>
+        <div class="lang"><b>繁体中文</b><span>zh-Hant</span></div>
+        <div class="lang"><b>英语</b><span>en</span></div>
+        <div class="lang"><b>日语</b><span>ja</span></div>
+        <div class="lang"><b>韩语</b><span>ko</span></div>
+        <div class="lang"><b>西班牙语</b><span>es</span></div>
+        <div class="lang"><b>葡萄牙语</b><span>pt</span></div>
+        <div class="lang"><b>法语</b><span>fr</span></div>
+        <div class="lang"><b>德语</b><span>de</span></div>
+        <div class="lang"><b>俄语</b><span>ru</span></div>
+        <div class="lang"><b>阿拉伯语</b><span>ar · RTL</span></div>
+        <div class="lang"><b>印尼语</b><span>id</span></div>
+        <div class="lang"><b>泰语</b><span>th</span></div>
+        <div class="lang"><b>越南语</b><span>vi</span></div>
+        <div class="lang"><b>马来语</b><span>ms</span></div>
+        <div class="lang"><b>意大利语</b><span>it</span></div>
+        <div class="lang"><b>土耳其语</b><span>tr</span></div>
+        <div class="lang"><b>菲律宾语</b><span>fil</span></div>
+      </div>
+      <p class="note blue" style="margin-top:22px">
+        <b>短剧特有问题我们单独处理：</b>语气词与称呼（姐姐、少爷、娘娘）不硬译；
+        打斗与转场处的无对白片段不塞字幕；同一句在双语版里保持上下对齐，不出现错位一帧。
+      </p>
+    </div>
+  </section>
+
+  <!-- 与工作台联动 -->
+  <section id="link">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow" style="color:var(--blue)">两条主线怎么接</span>
+        <h2>字幕不是孤立环节，它接在创作链路末端</h2>
+      </div>
+      <div class="grid c2">
+        <div class="card rv"><span class="ico" style="color:var(--blue)">⌗</span><h4>台词本直接进配音</h4><p>工作台剧本阶段产出按角色聚合的台词本，每句带说话人与语气；配音对齐单给出逐句时间要求，语音合成后天然有对齐好的原文。</p></div>
+        <div class="card rv"><span class="ico" style="color:var(--blue)">⇄</span><h4>原文即参照</h4><p>有剧本原文做参照，识别结果的错字与漏句可以被检出，而不是全靠人工听写复核。</p></div>
+        <div class="card rv"><span class="ico" style="color:var(--blue)">⛁</span><h4>术语表复用</h4><p>角色名、地名、道具名在美术与角色阶段已经定档，直接生成字幕术语表，全语种译法统一。</p></div>
+        <div class="card rv"><span class="ico" style="color:var(--blue)">▤</span><h4>按集批处理</h4><p>项目结构里集与段已经编号（<code class="mono">E01-01</code> 形式），字幕任务按同一编号归档，交付清单一次生成。</p></div>
+      </div>
+      <figure class="shot rv" style="margin:26px 0 0">
+        <div class="shot-bar"><i></i><i></i><i></i><span>工作台 · 剧本阶段台词本与配音对齐单（字幕链路的输入）</span></div>
+        <img src="./assets/img/ui-script.jpg" alt="剧本阶段界面：场次结构与逐句台词，可作为字幕与配音的输入" loading="lazy" width="1440" height="900">
+        <figcaption class="shot-cap">逐句台词带说话人与语气，直接成为配音与字幕的结构化输入</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="tight" id="sfaq">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow" style="color:var(--blue)">常见问题</span>
+        <h2>关于字幕链路</h2>
+      </div>
+      <div class="faq rv">
+        <div class="q"><button type="button">只有成片视频，没有台词稿可以用吗？</button><div class="a">
+          <p>可以。直接从视频抽音轨做识别即可，台词稿只是让校对更准的加分项，不是前置条件。</p>
+        </div></div>
+        <div class="q"><button type="button">识别准确率能到多少？</button><div class="a">
+          <p>取决于音频质量。干净配音的中文口播通常可直接进入翻译环节；含大量环境音、多人抢话或背景音乐的片段，我们会先标出低置信句，再人工确认，而不是静默给出错误译文。</p>
+        </div></div>
+        <div class="q"><button type="button">能保证译名一致吗？</button><div class="a">
+          <p>靠术语表与人名表保证，而不是靠模型记忆。表在剧集级别复用，新出现的未登录词会被单独列出等你确认，确认后写回表内。</p>
+        </div></div>
+        <div class="q"><button type="button">能压硬字幕，也能给平台上传的字幕文件吗？</button><div class="a">
+          <p>两者同一套时间轴来源：先出 SRT/ASS/VTT 交付文件，需要投放版时再用同一份 ASS 压硬字幕，避免"文件版和视频版对不上"。</p>
+        </div></div>
+        <div class="q"><button type="button">批量做一季 60 集要多久？</button><div class="a">
+          <p>按集并行，主要耗时在识别与翻译调用上。实际吞吐取决于你接入的模型与并发额度，我们可以按你的集数与语种数量先跑一轮实测再给排期。</p>
+        </div></div>
+      </div>
+      <div class="cta rv" style="margin-top:34px">
+        <h2>先拿一集试试</h2>
+        <p>给我们一集成片（或一段音轨）与目标语种，跑一轮识别 + 翻译 + 规范体检，把中间产物和体检报告一起给你。</p>
+        <div class="row">
+          <a class="btn primary lg" href="mailto:abcdef123456chen@gmail.com?subject=%E5%AD%97%E5%B9%95%E8%AF%95%E8%B7%91">发送试跑素材</a>
+          <a class="btn lg" href="./workbench.html">看短剧工作台</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="f-grid">
+      <div class="f-about">
+        <a class="logo" href="./index.html"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M10 24h44M22 14v10M42 14v10" stroke="currentColor" stroke-width="4"/><path d="M30 48l4 8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><span><b>Drama Studio</b><span>连珠智能科技有限公司 · AI 短剧创作工作台</span></span></a>
+        <p>AIGC 方向的企业化内容生产方案：短剧创作工作台、多语言字幕生成，以及配套的语音合成与数字人能力。</p>
+      </div>
+      <div>
+        <h5>产品</h5>
+        <a href="./workbench.html">短剧创作工作台</a>
+        <a href="./subtitles.html">多语言字幕生成</a>
+        <a href="./index.html#deploy">部署与引擎</a>
+        <a href="./index.html#quality">质量门体系</a>
+      </div>
+      <div>
+        <h5>生态</h5>
+        <a href="../dh/index.html">AI 数字人</a>
+        <a href="../dh/tts.html">AI 语音合成</a>
+        <a href="../contents/">AI 提示词库</a>
+        <a href="../index.html">工具导航首页</a>
+      </div>
+      <div>
+        <h5>支持</h5>
+        <a href="./index.html#faq">常见问题</a>
+        <a href="./privacy.html">隐私与数据说明</a>
+        <a href="https://space.bilibili.com/1796599992" target="_blank" rel="noopener">官方 · AI应用吧</a>
+        <a href="mailto:abcdef123456chen@gmail.com">联系我们</a>
+      </div>
+    </div>
+    <div class="f-bottom">
+      <span>© <span data-year>2026</span> 连珠智能科技有限公司 · 本页面截图均来自本地运行的产品实例</span>
+      <span><a href="./privacy.html">隐私与数据说明</a> · <a href="../LICENSE.rst">开源许可</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="./assets/js/main.js" defer></script>
+</body>
+</html>

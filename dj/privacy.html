@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI应用吧 | 隐私与数据说明 | Drama Studio</title>
+<meta name="description" content="Drama Studio 的数据处理方式：项目数据与 API Key 保存在用户本机，服务默认只监听 127.0.0.1；本官网为纯静态页面，不收集个人信息、不使用 Cookie、不接入第三方统计。">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://abo123456789.github.io/dj/privacy.html">
+            <link rel="icon" type="image/png" href="../images/001.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230B101B'/%3E%3Crect x='10' y='14' width='44' height='30' rx='5' fill='none' stroke='%23F6B84E' stroke-width='4'/%3E%3Cpath d='M10 24h44M22 14v10M42 14v10' stroke='%23F6B84E' stroke-width='4'/%3E%3Cpath d='M30 48l4 8' stroke='%23F6B84E' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="./assets/img/icon.svg">
+<link rel="stylesheet" href="./assets/css/style.css">
+<style>
+  .doc { max-width: 780px; }
+  .doc h2 { font-size: 22px; margin: 34px 0 12px; }
+  .doc p, .doc li { color: var(--ink-2); font-size: 15.5px; }
+  .doc ul { margin: 12px 0; display: grid; gap: 8px; }
+  .doc ul li { padding-left: 18px; position: relative; }
+  .doc ul li::before { content: ""; position: absolute; left: 0; top: 11px; width: 6px; height: 6px; border-radius: 2px; background: var(--amber); }
+  .doc code { font-family: var(--mono); font-size: .88em; color: var(--amber-2); background: rgba(246, 184, 78, .08); padding: 1px 6px; border-radius: 5px; }
+  .doc .box { border: 1px solid var(--line-soft); border-radius: 12px; padding: 18px 20px; background: rgba(18, 26, 40, .6); margin: 18px 0; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="./index.html" aria-label="Drama Studio 首页">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M10 24h44M22 14v10M42 14v10" stroke="currentColor" stroke-width="4"/><path d="M30 48l4 8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      <span><b>Drama Studio</b><span>连珠智能科技有限公司 · AI 短剧创作工作台</span></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="./index.html">首页</a>
+      <a href="./workbench.html">短剧工作台</a>
+      <a href="./subtitles.html">多语言字幕</a>
+      <a href="./index.html#faq">常见问题</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn sm primary" href="./index.html#contact">获取方案</a>
+      <button class="menu-btn" aria-label="打开菜单" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head doc" style="padding-bottom:0">
+    <div class="crumb"><a href="./index.html">首页</a> / 隐私与数据说明</div>
+    <h1>隐私与数据说明</h1>
+    <p class="dim">最近更新：<span data-year>2026</span> 年 · 适用于本官网与 Drama Studio 本地工作台</p>
+  </div>
+
+  <section class="tight">
+    <div class="wrap doc">
+      <h2>一、本官网（静态页面）</h2>
+      <p>本站是纯静态介绍页，用于说明产品能力，不提供账号体系与在线试用。</p>
+      <div class="box">
+        <ul>
+          <li>不收集、不要求填写任何个人信息；页面内没有表单，也没有登录注册。</li>
+          <li>不设置 Cookie，不使用本地存储做用户追踪，未接入任何第三方统计或广告脚本。</li>
+          <li>字体、图标全部使用系统内置资源与内联 SVG，页面不向第三方域名发起请求。</li>
+          <li>页面内的 <code>mailto</code> 链接只打开你自己的邮件客户端，是否发送由你决定。</li>
+        </ul>
+      </div>
+
+      <h2>二、Drama Studio 工作台的数据位置</h2>
+      <p>工作台是运行在你自己环境中的本地服务，所有业务数据都落在安装目录下的 <code>data</code> 里：</p>
+      <ul>
+        <li><code>data/projects/&lt;项目&gt;/</code>：六阶段 JSON、导入的小说原文、角色与场景素材、分镜图与片段视频。</li>
+        <li><code>data/settings.json</code>：模型与引擎配置，其中包含你填写的 API Key。</li>
+        <li><code>data/studio.db</code>：生成任务队列与历史记录。</li>
+        <li><code>.snapshots/</code>、<code>.versions/</code>、<code>.trash/</code>：撤销快照、产物历史版本与回收站，便于回退。</li>
+      </ul>
+      <p>服务默认只监听 <code>127.0.0.1</code>，即仅本机可访问；除非你主动修改监听地址或把它部署到内网服务器并自行配置访问控制，否则不会对外网暴露。</p>
+
+      <h2>三、什么内容会离开你的机器</h2>
+      <p>只有在你选择了外部通道时，才会向该通道发送对应内容：</p>
+      <ul>
+        <li><b>文本模型</b>：发送当前阶段需要的原文片段、已生成结构与创作要求，用于生成大纲、剧本、分镜等内容。</li>
+        <li><b>图片 / 视频中转 API</b>：发送该次任务的提示词与必要的参考图。</li>
+        <li><b>本机或局域网 ComfyUI</b>：链路停留在你自己的网络内，不经过第三方。</li>
+      </ul>
+      <p>使用 mock 通道时不发送任何内容。你使用的第三方模型服务受其自身隐私政策约束，建议按公司合规要求选择通道与区域。</p>
+
+      <h2>四、字幕链路</h2>
+      <p>字幕处理的是你提供的音视频素材。识别与翻译环节同样只向你所选择的模型服务发送对应音频或文本段落；
+      素材、字幕文件与术语表保存在本地项目目录，可按需删除。</p>
+
+      <h2>五、删除与联系方式</h2>
+      <p>本地部署下，删除 <code>data/projects</code> 中对应项目目录即可移除该项目全部数据（回收站与快照也在同一目录内）。
+      如果你在试用我们提供的托管或私有化部署版本，需要导出或删除数据时可通过下方邮箱联系。</p>
+      <p>邮箱：<a href="mailto:abcdef123456chen@gmail.com" style="color:var(--amber)">abcdef123456chen@gmail.com</a></p>
+      <p class="dim" style="margin-top:26px;font-size:13.5px">本页说明如与产品实际行为不一致，以产品行为为准；发现不一致欢迎邮件告知，我们会更正。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="f-bottom" style="margin-top:0;border-top:0;padding-top:0">
+      <span>© <span data-year>2026</span> 连珠智能科技有限公司</span>
+      <span><a href="./index.html">返回首页</a> · <a href="https://space.bilibili.com/1796599992" target="_blank" rel="noopener">官方 · AI应用吧</a> · <a href="../LICENSE.rst">开源许可</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="./assets/js/main.js" defer></script>
+</body>
+</html>

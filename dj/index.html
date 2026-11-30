@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI应用吧 | Drama Studio · AI 短剧创作工作台与多语言字幕生成 | AIGC 内容生产解决方案</title>
+<meta name="description" content="Drama Studio 提供两条核心能力：短剧创作工作台（小说→大纲→角色→美术→剧本→排演→分镜，六阶段 60 道确定性质量门，一键产出 H3 视频提示词）与多语言字幕生成（识别、断句、术语锁定、翻译、校对、SRT/ASS/VTT 与硬字幕压制）。项目数据与 API Key 全部留在本机。">
+<meta name="keywords" content="AI短剧, 短剧工作台, 分镜提示词, 小说改编短剧, 多语言字幕, 字幕翻译, SRT, AIGC, ComfyUI, MiniMax H3, Seedance">
+<meta name="theme-color" content="#080B12">
+<link rel="canonical" href="https://abo123456789.github.io/dj/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Drama Studio · AI 短剧创作工作台与多语言字幕生成">
+<meta property="og:description" content="把自己的模型接进创作流水线：六阶段 Agent 生成、60 道确定性质量门、逐镜提示词投产包，外加多语言字幕的一站式生成。">
+<meta property="og:image" content="./assets/img/hero-duanju.jpg">
+<meta property="og:url" content="https://abo123456789.github.io/dj/">
+<meta name="twitter:card" content="summary_large_image">
+            <link rel="icon" type="image/png" href="../images/001.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230B101B'/%3E%3Crect x='10' y='14' width='44' height='30' rx='5' fill='none' stroke='%23F6B84E' stroke-width='4'/%3E%3Cpath d='M10 24h44M22 14v10M42 14v10' stroke='%23F6B84E' stroke-width='4'/%3E%3Cpath d='M30 48l4 8' stroke='%23F6B84E' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="./assets/img/icon.svg">
+<link rel="stylesheet" href="./assets/css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Drama Studio",
+  "alternateName": "AI 短剧创作工作台",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Windows / macOS / Linux（浏览器访问本机服务）",
+  "description": "AI 短剧创作工作台：从小说到分镜提示词的六阶段流水线，内置确定性质量门；并提供多语言字幕生成能力。",
+  "url": "https://abo123456789.github.io/dj/",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY", "description": "示例项目与本地部署可先行试用，企业化方案按需沟通" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "必须自备 GPU 和 ComfyUI 吗？", "acceptedAnswer": { "@type": "Answer", "text": "不是必须。生成引擎可插拔：可接本机或局域网的 ComfyUI，也可接自己的中转 API；没有 GPU 时同样能跑完从小说到分镜提示词的全部文本与结构阶段。" } },
+    { "@type": "Question", "name": "小说原文和 API Key 会上传到第三方吗？", "acceptedAnswer": { "@type": "Answer", "text": "项目数据、素材与 Key 都保存在你本机的 data 目录，服务默认只监听 127.0.0.1。只有在你主动选择的生成通道上，才会发送对应的提示词与参考图。" } },
+    { "@type": "Question", "name": "质量门是什么，会挡住创作吗？", "acceptedAnswer": { "@type": "Answer", "text": "质量门是由脚本确定性执行的检查（大纲 14、美术 10、剧本 10、排演 8、分镜 18，共 60 道），不过关的产物会被退回重生成，避免把结构问题带到下游。可在设置中关闭卡控，只保留手动校验。" } },
+    { "@type": "Question", "name": "字幕能输出哪些格式？", "acceptedAnswer": { "@type": "Answer", "text": "SRT、ASS、VTT、JSON 字幕文件，以及用 FFmpeg 压制好的硬字幕视频；支持批量按集处理与时间轴规范校验。" } }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="./index.html" aria-label="Drama Studio 首页">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M10 24h44M22 14v10M42 14v10" stroke="currentColor" stroke-width="4"/><path d="M30 48l4 8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      <span><b>Drama Studio</b><span>连珠智能科技有限公司 · AI 短剧创作工作台</span></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="./index.html" aria-current="page">首页</a>
+      <a href="./workbench.html">短剧工作台</a>
+      <a href="./subtitles.html">多语言字幕</a>
+      <a href="#gallery">界面实拍</a>
+      <a href="#deploy">部署与引擎</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn sm ghost" href="../index.html">返回工具导航</a>
+      <a class="btn sm primary" href="#contact">获取方案</a>
+      <button class="menu-btn" aria-label="打开菜单" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Drama Studio · AIGC 内容生产解决方案</span>
+        <h1>把一本小说，<br>一键变成<em>可投产的短剧</em></h1>
+        <p class="lead">
+          短剧创作工作台用 Agent 逐阶段完成大纲、角色、美术、剧本、排演与分镜，每一步都由脚本质量门把关，
+          最终交付逐镜提示词投产包；多语言字幕生成把成片一路推到海外发行可用的字幕文件与硬字幕视频。
+          模型你自己接，数据留在你自己的机器上。
+        </p>
+        <div class="hero-actions">
+          <a class="btn primary lg" href="./workbench.html">看短剧工作台怎么跑</a>
+          <a class="btn lg" href="./subtitles.html">看多语言字幕生成</a>
+        </div>
+        <p class="hero-note">已内置示例项目《渡口》，导入即可看到六个阶段的真实产物形态。</p>
+        <div class="pill-row">
+          <span class="pill on">6 阶段流水线</span>
+          <span class="pill">60 道质量门</span>
+          <span class="pill">989 项脚本断言</span>
+          <span class="pill">H3 / Seedance 投产包</span>
+          <span class="pill">40+ 目标语种</span>
+          <span class="pill">本机部署</span>
+        </div>
+      </div>
+      <figure class="shot rv" style="margin:0">
+        <div class="shot-bar"><i></i><i></i><i></i><span>Drama Studio · 分镜阶段 · 示例《渡口》</span></div>
+        <img src="./assets/img/ui-storyboard.jpg" alt="Drama Studio 分镜阶段界面实拍：左侧 10 段列表，右侧时长对账表与质量门状态" width="1440" height="900" loading="eager">
+        <figcaption class="shot-cap">真实界面截图 · 分镜阶段：段/切结构、时长对账、质量门与投产包导出</figcaption>
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <div class="stats rv" data-sec="stats">
+        <div class="stat"><b data-count="6">0</b><span>创作阶段串联</span></div>
+        <div class="stat"><b data-count="60">0</b><span>确定性质量门</span></div>
+        <div class="stat"><b data-count="989">0</b><span>脚本自测断言</span></div>
+        <div class="stat"><b data-count="15" data-suffix="s">0</b><span>单段生成上限</span></div>
+        <div class="stat"><b data-count="40" data-suffix="+">0</b><span>字幕目标语种</span></div>
+        <div class="stat"><b data-count="0">0</b><span>原文上云条数</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 两大核心卖点 ============ -->
+  <section id="pillars">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">两条主线</span>
+        <h2>一个工作台管创作，一条流水线管出海</h2>
+        <p class="lead">从"故事"到"能开机的分镜"，再从"成片"到"多语种可发行"，两端都做成可交付的结构化产物，而不是零散的提示词。</p>
+      </div>
+
+      <div class="pillars">
+        <article class="pillar rv">
+          <span class="tag">核心一</span>
+          <h3>短剧创作工作台</h3>
+          <div class="thumb"><img src="./assets/img/ui-outline.jpg" alt="短剧工作台大纲阶段：改编参数、人物表与爽点时间轴" loading="lazy" width="1440" height="900"></div>
+          <p>导入小说或一句创意，Agent 依次产出大纲、角色、美术、剧本、排演站位与分镜，每阶段可编辑、可撤销、可单独重跑。</p>
+          <ul>
+            <li>六阶段结构化产物：<code class="mono">outline / cast / art / script / staging / storyboard</code></li>
+            <li>60 道确定性质量门，违规原样退回，不让问题漂到下游</li>
+            <li>逐镜 H3 提示词 + Seedance 投产包，一键导出交给生成端</li>
+            <li>角色锚点派生视图、场景四方位+俯视，跨集长相一致</li>
+          </ul>
+          <a class="btn" href="./workbench.html">进入工作台详情 →</a>
+        </article>
+
+        <article class="pillar alt rv">
+          <span class="tag">核心二</span>
+          <h3>多语言字幕生成</h3>
+          <div class="thumb"><img src="./assets/img/scene-digital.jpg" alt="数字人与语音合成界面示意，对应多语言字幕链路" loading="lazy" width="900" height="900"></div>
+          <p>从音轨或视频直接出发：识别、断句、时间轴对齐、术语锁定、多语种翻译、规范校验，最后导出字幕文件或压制硬字幕。</p>
+          <ul>
+            <li>输入兼容 mp4 / mov / mkv / webm 与 m4a / mp3 / wav 等常见媒体</li>
+            <li>输出 SRT · ASS · VTT · JSON，或 FFmpeg 压制后的硬字幕成片</li>
+            <li>人名表 / 术语表锁定，系列剧同一角色全语种译法一致</li>
+            <li>每行字数、行数、CPS 与时间轴重叠自动体检，交付即合规</li>
+          </ul>
+          <a class="btn" href="./subtitles.html">进入字幕详情 →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 全流程 ============ -->
+  <section class="tight" id="flow" data-sec="flow">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">端到端</span>
+        <h2>从原文到多语种发行，七步一条线</h2>
+      </div>
+      <div class="flow rv">
+        <div class="step"><b>导入原文</b><small>长篇小说、短故事，或一句话创意；竖屏 9:16 / 横屏 16:9 先定。</small></div>
+        <div class="step"><b>大纲</b><small>改编说明、人物表、爽点表、分集梗概、资产清单。</small></div>
+        <div class="step"><b>角色 · 美术</b><small>定妆参考图与场景/道具设定，一致性锚点落档。</small></div>
+        <div class="step"><b>剧本</b><small>场次与节拍流，台词逐句带说话人与语气，按时长折算。</small></div>
+        <div class="step"><b>排演</b><small>每场开场站位：谁站在哪件东西旁、坐还是站、面朝哪。</small></div>
+        <div class="step"><b>分镜</b><small>段→切→关键帧三层，逐镜画面提示词与 H3 视频提示词。</small></div>
+        <div class="step"><b>成片 · 字幕</b><small>投产包交生成端出片；音轨回流做多语言字幕与硬字幕。</small></div>
+      </div>
+      <p class="note" style="margin-top:24px">
+        <b>一键全流程：</b>批量生产页可按依赖顺序自动跑完六个阶段，默认跳过已有产物、只补缺；
+        某阶段连续三次仍过不了质量门时，流水线停在该阶段并列出具体违规项，修完继续，不推翻已完成的部分。
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 质量门 ============ -->
+  <section id="quality">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">为什么可信</span>
+        <h2>质量门是代码，不是检查清单</h2>
+        <p class="lead">
+          每个阶段的规则都由脚本确定性执行——同一份产物，跑一百次判定结果一样。
+          规则本身也各有击穿用例：改一条规则，先用测试证明它真的会拦，再上线。
+        </p>
+      </div>
+
+      <div class="tbl-wrap rv">
+        <table>
+          <thead>
+            <tr><th style="width:15%">阶段</th><th style="width:10%">质量门</th><th style="width:14%">自测断言</th><th>代表性规则（节选）</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>大纲</td><td><b>14</b></td><td>249</td><td>主角组 1–5 人、爽点间隔 ≤3 集无真空、第 1 集必须有钩子、大爆点不压最后一集、引用完整无空转场景</td></tr>
+            <tr><td>美术</td><td><b>10</b></td><td>151</td><td>一致性锚点 3–5 条、设定图无人无手、白底可抠、尺度短语写进提示词、提示词语言一致</td></tr>
+            <tr><td>剧本</td><td><b>10</b></td><td>154</td><td>每集时长在目标 ±15%、单句台词 ≤35 字、说话人合法、钩子在前 3 拍内兑现</td></tr>
+            <tr><td>排演</td><td><b>8</b></td><td>99</td><td>出场人物不多不少、在场的人都落在认出来的物件上、同一侧不叠人、群演写明站位</td></tr>
+            <tr><td>分镜</td><td><b>18</b></td><td>336</td><td>节拍全覆盖且连续、段 ≤15s、每切 2–5s、对齐指令逐字对账、台词逐字进对白块、视频提示词不含角色名</td></tr>
+          </tbody>
+        </table>
+        <div class="tbl-note">合计 60 道质量门 / 989 项断言。分镜第 18 道为可选门（挂载镜头配方卡库时才校验，未挂会在报告里明确写"跳过"）。质量门卡控可在设置中关闭，改为手动校验。</div>
+      </div>
+
+      <div class="grid c3" style="margin-top:26px">
+        <div class="card rv"><span class="ico">⌁</span><h4>能改，也能退</h4><p>每个阶段都有原始 JSON 编辑区与撤销快照；覆盖或清空前自动留档，产物版本按时间戳保留。</p></div>
+        <div class="card rv"><span class="ico">⧉</span><h4>一致性有锚点</h4><p>角色先出一张正面全身锚点，其余视图只参考它；场景出四方位加俯视，分镜按机位挂参考图。</p></div>
+        <div class="card rv"><span class="ico">⬢</span><h4>交付是投产包</h4><p>导出 H3 投产包或 Seedance 投产包：每段提示词、按序号排好的分镜图清单，一次给全下游。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 界面实拍 ============ -->
+  <section class="tight" id="gallery" data-sec="gallery">
+    <div class="wrap">
+      <div class="sec-head wide">
+        <span class="eyebrow">界面实拍</span>
+        <h2>工作台与字幕工坊的真实截图</h2>
+        <p class="lead">以下截图均来自本地运行的产品实例，未加装饰性修饰。点击放大。</p>
+      </div>
+      <div class="gallery">
+        <figure class="g-item rv" data-lb="./assets/img/ui-home.jpg" data-lb-title="首页 · 用自己的模型，把小说拍成短剧">
+          <div class="g-img"><img src="./assets/img/ui-home.jpg" alt="工作台首页：新建项目入口与三个能力介绍" loading="lazy"></div>
+          <figcaption><b>首页</b>导入小说 / 一句创意 / 载入示例，选定画幅即建项目</figcaption>
+        </figure>
+        <figure class="g-item rv" data-lb="./assets/img/ui-outline.jpg" data-lb-title="大纲阶段 · 改编参数、人物表与爽点时间轴">
+          <div class="g-img"><img src="./assets/img/ui-outline.jpg" alt="大纲阶段：改编参数、人物表、爽点与风险卡" loading="lazy"></div>
+          <figcaption><b>大纲</b>集数与场次参数、人物分档、爽点与风险逐条列出</figcaption>
+        </figure>
+        <figure class="g-item rv" data-lb="./assets/img/ui-characters.jpg" data-lb-title="角色阶段 · 人物画像与形象提示词">
+          <div class="g-img"><img src="./assets/img/ui-characters.jpg" alt="角色阶段：主角画像、性格标签与形象提示词" loading="lazy"></div>
+          <figcaption><b>角色</b>外貌、性格、动机、音色提示词与出图锚点</figcaption>
+        </figure>
+        <figure class="g-item rv" data-lb="./assets/img/ui-art.jpg" data-lb-title="美术阶段 · 场景与道具设定">
+          <div class="g-img"><img src="./assets/img/ui-art.jpg" alt="美术阶段：场景设定卡与提示词" loading="lazy"></div>
+          <figcaption><b>美术</b>场景与叙事道具的设计意图、光照变体、空景提示词</figcaption>
+        </figure>
+        <figure class="g-item rv" data-lb="./assets/img/ui-script.jpg" data-lb-title="剧本阶段 · 场次与节拍流">
+          <div class="g-img"><img src="./assets/img/ui-script.jpg" alt="剧本阶段：场次结构与逐句台词" loading="lazy"></div>
+          <figcaption><b>剧本</b>动作节拍与台词交替，逐句带说话人与语气</figcaption>
+        </figure>
+        <figure class="g-item rv" data-lb="./assets/img/ui-storyboard.jpg" data-lb-title="分镜阶段 · 段/切结构与时长对账">
+          <div class="g-img"><img src="./assets/img/ui-storyboard.jpg" alt="分镜阶段：段列表、时长对账表与导出按钮" loading="lazy"></div>
+          <figcaption><b>分镜</b>10 段 34 切 119s，逐镜画面提示词与 H3 视频提示词</figcaption>
+        </figure>
+        <figure class="g-item rv" data-lb="./assets/img/ui-production.jpg" data-lb-title="批量生产 · 一键全流程与任务队列">
+          <div class="g-img"><img src="./assets/img/ui-production.jpg" alt="批量生产页：六阶段状态徽章与任务队列表格" loading="lazy"></div>
+          <figcaption><b>批量生产</b>六阶段顺序编排、跳过已有、断点续跑与队列进度</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 部署与引擎 ============ -->
+  <section id="deploy" data-sec="deploy">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">部署与引擎</span>
+        <h2>模型你来接，数据不出机器</h2>
+        <p class="lead">工作台是一个跑在你自己环境里的本地服务：浏览器打开即用，图片与视频通道可插拔，接什么模型由你决定。</p>
+      </div>
+
+      <div class="grid c3">
+        <div class="card rv"><span class="ico">▤</span><h4>ComfyUI 通道</h4>
+          <p>填地址即可。内置 checkpoint、unet+clip+vae 组合、Wan 文生视频/图生视频模板；自动探测读取模型清单并回填该用哪个模板。</p></div>
+        <div class="card rv"><span class="ico">⇄</span><h4>中转 API 通道</h4>
+          <p>图片与视频都支持 OpenAI 兼容接口或你自己的提交/轮询端点；自定义 workflow 可写本地路径，也可直接给一个 API 格式 JSON 的 URL。</p></div>
+        <div class="card rv"><span class="ico">◇</span><h4>Mock 通道</h4>
+          <p>不接任何模型也能先把六个阶段跑通，用来验证结构、质量门与交付格式，接上引擎后产物形态不变。</p></div>
+        <div class="card rv"><span class="ico">⏱</span><h4>队列可续跑</h4>
+          <p>图片视频排队并行，入队即锁定模型、画风与画幅；服务重启后未完成任务接着跑，失败带原因与重试次数。</p></div>
+        <div class="card rv"><span class="ico">⛨</span><h4>数据留在本机</h4>
+          <p>项目、素材、历史版本与 API Key 都在本机 <code class="mono">data</code> 目录；服务默认只监听 <code class="mono">127.0.0.1</code>。</p></div>
+        <div class="card rv"><span class="ico">⌂</span><h4>私有化部署</h4>
+          <p>需要团队共用时，可部署到内网机器并加访问控制；单集时长、画幅、提示词语言等口径按团队规范配置。</p></div>
+      </div>
+
+      <div class="tbl-wrap rv" style="margin-top:26px">
+        <table class="vs">
+          <thead><tr><th style="width:22%">环节</th><th>传统做法</th><th>用 Drama Studio</th></tr></thead>
+          <tbody>
+            <tr><td>小说→剧本</td><td class="old">编剧通读原文，手写分集与台词，一周起步</td><td class="new">Agent 逐阶段生成，<b>每集钩子与爽点间隔由脚本校验</b>，当天出可评审稿</td></tr>
+            <tr><td>角色与场景</td><td class="old">靠人盯参考图，跨集换脸换景</td><td class="new">锚点派生视图 + 四方位场景，<b>提示词里禁止漂移动词</b></td></tr>
+            <tr><td>分镜提示词</td><td class="old">手抄台词、对齐时间码，改一镜全段重排</td><td class="new">改镜头长度后<b>整条时间轴自动对齐</b>，台词逐字进对白块</td></tr>
+            <tr><td>交付生成端</td><td class="old">截图 + 聊天记录 + 散落的 txt</td><td class="new"><b>一键导出投产包</b>：逐段提示词与按序分镜图清单</td></tr>
+            <tr><td>出海字幕</td><td class="old">外包译制，术语前后不一致，返修多轮</td><td class="new">术语表锁定 + 规范体检，<b>一次出多语种字幕文件</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 适用场景 ============ -->
+  <section class="tight">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">适用团队</span>
+        <h2>谁在用这两条主线</h2>
+      </div>
+      <div class="grid c2">
+        <div class="card rv"><span class="ico">◈</span><h4>短剧制作方与 MCN</h4><p>把改编、定妆、分镜标准化，一个项目一套结构化资产；换导演、换执行不丢上下文，历史版本随时回退。</p></div>
+        <div class="card rv"><span class="ico">⬡</span><h4>版权方与 IP 运营</h4><p>手里有小说库但缺产能：先出大纲与分镜投产包评估改编可行性，再决定投入实拍还是 AI 生成。</p></div>
+        <div class="card rv"><span class="ico">⇶</span><h4>出海译制团队</h4><p>批量按集处理，人名与术语跨语种一致，交付即符合平台字幕规范，减少返修轮次。</p></div>
+        <div class="card rv"><span class="ico">⌘</span><h4>独立创作者与工作室</h4><p>不接 GPU 也能用中转 API 跑完全流程；示例项目免配置，导入原文即可看到产物形态。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section id="faq" data-sec="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">常见问题</span>
+        <h2>上手前你会问的</h2>
+      </div>
+      <div class="faq rv">
+        <div class="q"><button type="button">必须自备 GPU 和 ComfyUI 吗？</button><div class="a">
+          <p>不是必须。文本与结构阶段只依赖一个 OpenAI 兼容的对话模型；图片与视频通道可选：本机/局域网 ComfyUI、你自己的中转 API，或 mock 通道。</p>
+          <p>没有 GPU 时，用中转 API 同样能出分镜图与片段视频；有 ComfyUI 时自动探测会认出你装的模型该用哪个模板并回填配置。</p>
+        </div></div>
+        <div class="q"><button type="button">小说原文和 API Key 会上传到第三方吗？</button><div class="a">
+          <p>不会主动上传。项目数据、素材、历史版本与 Key 都存在你本机的 <code>data</code> 目录，服务默认只监听 <code>127.0.0.1</code>。</p>
+          <p>只有在你选择的生成通道上，才会发送该次任务需要的提示词与参考图；用本地 ComfyUI 时链路不出你的机器。</p>
+        </div></div>
+        <div class="q"><button type="button">质量门会不会把创作卡死？</button><div class="a">
+          <p>质量门只拦"结构性错误"：段超时、台词装不进分镜、引用了不存在的人物、爽点真空超过 3 集这类。文案风格不做判定。</p>
+          <p>违规时报告会逐条写明哪条规则、哪个字段、期望与实际值，改完重跑即可；也可以在设置里关闭卡控，只保留手动"校验质量门"。</p>
+        </div></div>
+        <div class="q"><button type="button">支持哪些视频模型口径？</button><div class="a">
+          <p>分镜阶段按 MiniMax H3 口径生成提示词（文生视频、图生视频、首尾帧、参考图），提示词语言可切英文或整篇转中文；同时提供 Seedance 投产包导出。</p>
+          <p>接自己的 ComfyUI 时，走内置 Wan 模板或自定义 workflow，产出流程不变。</p>
+        </div></div>
+        <div class="q"><button type="button">已经有一份现成大纲或剧本，能直接进来吗？</button><div class="a">
+          <p>可以。大纲阶段支持"体检模式"：贴入现成大纲只跑质量门给诊断，不强制重新创作；后续阶段按已有产物继续。</p>
+          <p>批量生产页默认"跳过已有阶段"，只补缺的部分，不会覆盖你手工改过的内容。</p>
+        </div></div>
+        <div class="q"><button type="button">字幕能输出哪些格式？支持硬字幕吗？</button><div class="a">
+          <p>SRT、ASS、VTT、JSON 四种字幕文件，以及用 FFmpeg 压制好的硬字幕成片；支持双语字幕与按集批量。</p>
+          <p>交付前会做规范体检：首句时间轴归零、行间不重叠、每行字数与每秒字符数上限、标点清理。详见<a href="./subtitles.html" style="color:var(--blue)">多语言字幕生成</a>。</p>
+        </div></div>
+        <div class="q"><button type="button">怎么开始试用？</button><div class="a">
+          <p>本地部署后打开工作台，点"载入示例《渡口》"即可免配置浏览六个阶段的真实产物；要跑自己的项目，先在设置里接一个可用的文本模型。</p>
+          <p>需要部署包、私有化方案或定制口径（集数、单集时长、画幅、提示词语言、字幕语种），通过页面底部联系方式沟通。</p>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section id="contact">
+    <div class="wrap">
+      <div class="cta rv">
+        <span class="eyebrow" style="justify-content:center;display:flex">获取方案</span>
+        <h2>把手里的小说，一键变成能开机的短剧</h2>
+        <p>说明你的题材、目标集数与单集时长，我们可以提供部署包、示例项目走查，或按你的出海语种做一轮字幕链路验证。</p>
+        <div class="row">
+          <a class="btn primary lg" href="mailto:abcdef123456chen@gmail.com?subject=Drama%20Studio%20%E5%92%A8%E8%AF%A2">邮件联系</a>
+          <a class="btn lg" href="./workbench.html">先看工作台详情</a>
+          <a class="btn lg ghost" href="https://space.bilibili.com/1796599992" target="_blank" rel="noopener">官方 · AI应用吧</a>
+        </div>
+        <p class="hero-note" style="margin-top:18px">示例项目《渡口》随工作台一起提供，导入即可查看六阶段产物。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="f-grid">
+      <div class="f-about">
+        <a class="logo" href="./index.html"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M10 24h44M22 14v10M42 14v10" stroke="currentColor" stroke-width="4"/><path d="M30 48l4 8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg><span><b>Drama Studio</b><span>连珠智能科技有限公司 · AI 短剧创作工作台</span></span></a>
+        <p>AIGC 方向的企业化内容生产方案：短剧创作工作台、多语言字幕生成，以及配套的语音合成与数字人能力。</p>
+      </div>
+      <div>
+        <h5>产品</h5>
+        <a href="./workbench.html">短剧创作工作台</a>
+        <a href="./subtitles.html">多语言字幕生成</a>
+        <a href="#deploy">部署与引擎</a>
+        <a href="#quality">质量门体系</a>
+      </div>
+      <div>
+        <h5>生态</h5>
+        <a href="../dh/index.html">AI 数字人</a>
+        <a href="../dh/tts.html">AI 语音合成</a>
+        <a href="../contents/">AI 提示词库</a>
+        <a href="../index.html">工具导航首页</a>
+      </div>
+      <div>
+        <h5>支持</h5>
+        <a href="#faq">常见问题</a>
+        <a href="./privacy.html">隐私与数据说明</a>
+        <a href="https://space.bilibili.com/1796599992" target="_blank" rel="noopener">官方 · AI应用吧</a>
+        <a href="mailto:abcdef123456chen@gmail.com">联系我们</a>
+      </div>
+    </div>
+    <div class="f-bottom">
+      <span>© <span data-year>2026</span> 连珠智能科技有限公司 · 本页面截图均来自本地运行的产品实例</span>
+      <span><a href="./privacy.html">隐私与数据说明</a> · <a href="../LICENSE.rst">开源许可</a></span>
+    </div>
+  </div>
+</footer>
+
+<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="截图放大预览" aria-hidden="true">
+  <button type="button" aria-label="关闭预览">×</button>
+  <img alt="">
+  <div class="lb-cap"></div>
+</div>
+
+<script src="./assets/js/main.js" defer></script>
+</body>
+</html>
