@@ -613,6 +613,49 @@
             }
         }
 
+        /* 九宫格拼图预览样式 */
+        .preview-puzzle {
+            background: linear-gradient(135deg, #2c1019 0%, #120b0e 55%, #2d1611 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .puzzle-mini {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 3px;
+            width: 126px;
+            height: 148px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .puzzle-mini i {
+            border-radius: 3px;
+            background: linear-gradient(135deg, #eaaab2, #8d1636);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+            opacity: 0.9;
+        }
+
+        /* one piece out of place, hinting at the shuffle */
+        .puzzle-mini i:nth-child(2) {
+            background: linear-gradient(135deg, #e4c391, #b81f45);
+            transform: translate(-4px, -3px) rotate(-7deg);
+            opacity: 0.75;
+        }
+
+        .puzzle-mini i:nth-child(6) {
+            background: linear-gradient(135deg, #f0d9c4, #a5758a);
+        }
+
+        .puzzle-mini i:nth-child(8) {
+            background: linear-gradient(135deg, #b81f45, #3a1a22);
+            opacity: 0.7;
+        }
+
         .sudoku-mini-grid {
             display: grid;
             grid-template-columns: repeat(9, 1fr);
@@ -948,6 +991,21 @@ var _hmt = _hmt || [];
                     经典Nim游戏，策略对弈。每次从一堆中拿走1-4根火柴，拿到最后一根者输！
                 </div>
                 <div class="game-tag">策略</div>
+            </a>
+
+            <a href="pt.html" class="game-card">
+                <div class="game-preview preview-puzzle">
+                    <div class="puzzle-mini">
+                        <i></i><i></i><i></i>
+                        <i></i><i></i><i></i>
+                        <i></i><i></i><i></i>
+                    </div>
+                </div>
+                <div class="game-title">九宫格拼图</div>
+                <div class="game-description">
+                    九张图递进挑战，切成九块随机打乱。拼好一关才解锁下一关，通关后才能看到图片全貌。
+                </div>
+                <div class="game-tag">益智</div>
             </a>
         </div>
 
