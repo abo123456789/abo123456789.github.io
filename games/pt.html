@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0a0708" />
-<title>AI应用吧 | 九宫格拼图</title>
+<title>AI应用吧 | 绮影拼图</title>
 <link rel="icon" type="image/x-icon" href="../images/001.png" />
 <style>
   :root{
@@ -597,6 +597,16 @@
   .sitebar a:active{transform:translateY(0);}
   @media print{ .sitebar{display:none !important;} }
   html.printing .sitebar{display:none !important;}
+
+ .chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:none}
+ .chapter{display:block;text-align:left;padding:12px 14px;min-width:0}.chapter small{display:block;color:var(--gold);font-size:9px;letter-spacing:.12em}.chapter strong{display:block;font-size:14px;margin:6px 0}.chapter span{font-size:10px;color:var(--muted)}.chapter.active{border-color:var(--gold);background:linear-gradient(120deg,#55162d,#24151e)}.chapter.locked{opacity:.5}
+ .levels{grid-template-columns:repeat(3,minmax(0,1fr))}.lv{aspect-ratio:1.5}
+ .tile{width:calc(100% / var(--grid,3));height:calc(100% / var(--grid,3));background-size:calc(var(--grid,3)*100%) calc(var(--grid,3)*100%)}
+ .board-title{display:flex;justify-content:space-between;width:100%;font-size:12px;color:var(--gold)}.board-title small{font-size:10px;color:var(--muted)}.dots{flex-wrap:wrap;max-width:260px}.peek{transition:none}
+ .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:120;background:#28141e;border:1px solid var(--gold);color:var(--gold);padding:10px 18px;border-radius:20px;font-size:12px;pointer-events:none}
+ .win:not(.on){visibility:hidden;top:12px!important;left:12px!important;bottom:auto!important;right:auto!important}
+ @media(max-width:560px){.chapters{gap:5px}.chapter{padding:8px 6px}.chapter strong{font-size:11px;margin:4px 0}.chapter small{font-size:7px}.chapter span{font-size:8px}.levels{grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}.lv{aspect-ratio:3/4}.board-wrap{gap:6px}.board-title{font-size:10px}.board-title small{font-size:8px}.board{--w:clamp(150px,min(80vw,calc((100dvh - 390px)*var(--ar,.75))),344px)}.dots{max-width:220px}.dots i{width:7px}.app{gap:8px}.panel{gap:7px}}
+ @media(max-height:500px) and (min-width:600px){.chapters{gap:5px}.chapter{padding:5px 9px}.chapter strong{font-size:11px;display:inline;margin-left:8px}.chapter small{display:inline;font-size:8px}.chapter span{display:none}.board{--w:calc((100dvh - 105px)*var(--ar,.75))}.levels{grid-template-columns:repeat(9,minmax(0,1fr))}.board-title{display:none}}
 </style>
 
 <!-- 百度统计：页面需要放在 http/https 下访问才会真正上报，本地 file:// 打开时不会产生数据 -->
@@ -618,15 +628,17 @@ var _hmt = _hmt || [];
 <main class="app">
   <nav class="sitebar"><a href="index.html">🏠 返回游戏中心</a></nav>
   <header class="head">
-    <div class="eyebrow">Photo Puzzle · 9 Levels</div>
-    <h1>九宫格拼图</h1>
-    <p class="sub">切成 <b>9</b> 块 · <b>9</b> 关递进 · 通关才解锁下一关，也才看得到全貌</p>
+    <div class="eyebrow">Photo Puzzle · 2 Chapters / 18 Levels</div>
+    <h1>绮影拼图</h1>
+    <p class="sub"><b>2</b> 章 · <b>18</b> 张拼图 · 9 → 16 块递进 · 第三章即将开放</p>
   </header>
 
+  <nav class="chapters" id="chapters" aria-label="章节选择"></nav>
   <section class="stage">
     <div class="board-wrap">
+      <div class="board-title"><span id="pictureTitle"></span><small id="difficulty"></small></div>
       <div class="board-frame">
-        <div class="board" id="board" aria-label="九宫格拼图，共 9 块">
+        <div class="board" id="board" aria-label="拼图">
           <div class="peek" id="peek"></div>
           <div class="final" id="final"></div>
           <div class="sweep"></div>
@@ -709,9 +721,16 @@ var _hmt = _hmt || [];
   ];
   var KEYS = ["6Ve097eDDw/g", "akOU02K/g/zk", "q0+wxToeVGhT", "C9OnCAV1nUBZ", "/sY0sNzWdDHG", "nucETfz1AC41", "ugnH68e6F5A+", "N2aN6sgeibWF", "Dezj7su5AlHe"];
   var ASPECTS = [0.56296, 0.56296, 0.75, 0.56296, 0.56296, 0.56296, 0.56296, 0.56296, 0.56296];
-  var N = 3, TOTAL = N * N, LEVELS = MASKED.length;
-  var KEY_BEST = "puzzle9.best.v3";
-  var KEY_UNLOCK = "puzzle9.unlocked.v3";
+  var N=3,TOTAL=9,LEVELS=18;
+ var CHAPTERS=[{name:'初见 · 清新日常',grid:3,peeks:Infinity},{name:'绮光 · 都市风尚',grid:4,peeks:3},{name:'夜幕 · 即将开放',coming:true}];
+ var TITLES=['初见一刻','午后微风','清晨来信','温柔日常','晴日心情','花间漫步','城市剪影','暖光侧影','初章珍藏','咖啡时光','都市剪影','晴日花园','玫瑰时刻','法式庭院','书香微光','海岸来信','缎光约会','晚宴序曲'];
+ var chapter=0,peeksLeft=Infinity,peekTimer=null,roundId=0,toastTimer=null;
+ var chaptersEl=document.getElementById('chapters');
+ function toast(text){var el=document.getElementById('puzzleToast');if(!el){el=document.createElement('div');el.id='puzzleToast';el.className='toast';document.body.appendChild(el)}el.textContent=text;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.hidden=true},2200)}
+ function levelName(i){return (Math.floor(i/9)+1)+'—'+String(i%9+1).padStart(2,'0')}
+
+  var KEY_BEST = "puzzle18.best.v4";
+  var KEY_UNLOCK = "puzzle18.unlocked.v4";
 
   /* ── 图片载荷解混淆 ────────────────────────────────────────
      build.py 把每张图的 base64 逐字符在 base64 字母表里做了位移，
@@ -733,9 +752,15 @@ var _hmt = _hmt || [];
   }
 
   var IMGS = [];
-  for (var mi = 0; mi < LEVELS; mi++) {
+  for (var mi = 0; mi < MASKED.length; mi++) {
     IMGS[mi] = "data:image/jpeg;base64," + unmask(MASKED[mi], KEYS[mi]);
   }
+
+  for(var extra=0;extra<9;extra++){IMGS.push('pt-assets/chapter-02-'+String(extra+1).padStart(2,'0')+'.jpg');ASPECTS.push(.75)}
+  // Chapter image sets swapped; gameplay difficulty and saved unlocks stay chapter-based.
+  IMGS = IMGS.slice(9,18).concat(IMGS.slice(0,9));
+  ASPECTS = ASPECTS.slice(9,18).concat(ASPECTS.slice(0,9));
+  TITLES = TITLES.slice(9,18).concat(TITLES.slice(0,9));
 
   /* ── 防护层 ────────────────────────────────────────────────
      1) 无限 debugger：只要开发者工具在调试上下文里，每次循环都断下来，
@@ -847,7 +872,8 @@ var _hmt = _hmt || [];
   /* ── persistence ─────────────────────────── */
   function loadProgress() {
     try {
-      var u = parseInt(localStorage.getItem(KEY_UNLOCK) || "0", 10);
+      if(localStorage.getItem(KEY_UNLOCK)===null){var legacy=JSON.parse(localStorage.getItem('puzzle9.best.v3')||'{}');var oldUnlock=parseInt(localStorage.getItem('puzzle9.unlocked.v3')||'1',10);localStorage.setItem(KEY_BEST,JSON.stringify(legacy));localStorage.setItem(KEY_UNLOCK,String(legacy[8]?10:Math.min(9,Math.max(1,oldUnlock||1))))}
+      var u = parseInt(localStorage.getItem(KEY_UNLOCK) || "1", 10);
       if (u >= 1 && u <= LEVELS) unlocked = u;
     } catch (e) {}
   }
@@ -923,7 +949,7 @@ var _hmt = _hmt || [];
       el.setAttribute("aria-label", "第 " + (p + 1) + " 块");
       var col = p % N, row = (p / N) | 0;
       el.style.backgroundImage = "url(" + img + ")";
-      el.style.backgroundPosition = (col * 50) + "% " + (row * 50) + "%";
+      el.style.backgroundPosition=(col*100/(N-1))+"% "+(row*100/(N-1))+"%";
       var num = document.createElement("span");
       num.className = "num";
       num.textContent = String(p + 1);
@@ -966,11 +992,13 @@ var _hmt = _hmt || [];
   }
 
   function newGame() {
+    roundId++;peek(false);peeksLeft=CHAPTERS[chapter].peeks;
     var a, guard = 0;
-    do { a = shuffled(); guard++; } while (misplaced(a) < 7 && guard < 300);
+    do { a = shuffled(); guard++; } while (misplaced(a) < TOTAL-2 && guard < 300);
     pos = a;
     moves = 0; selected = -1; solved = false;
     startedAt = 0;
+    updatePeekLabel();
     stopClock();
     timeEl.textContent = "00:00";
     movesEl.textContent = "0";
@@ -1022,7 +1050,7 @@ var _hmt = _hmt || [];
   function paint() {
     var ok = 0, i;
     for (i = 0; i < TOTAL; i++) if (pos[i] === i) ok++;
-    correctEl.innerHTML = ok + "<small>/ 9</small>";
+    correctEl.innerHTML = ok + "<small>/ " + TOTAL + "</small>";
     var dots = dotsEl.children;
     for (i = 0; i < TOTAL; i++) dots[i].classList.toggle("on", pos[i] === i);
     movesEl.textContent = String(moves);
@@ -1033,18 +1061,8 @@ var _hmt = _hmt || [];
     bestEl.innerHTML = b ? fmt(b.ms) + "<em>" + b.moves + " 步</em>" : "— —";
   }
 
-  function paintRack() {
-    for (var i = 0; i < LEVELS; i++) {
-      var el = levelsEl.children[i];
-      var locked = i >= unlocked;
-      el.classList.toggle("locked", locked);
-      el.classList.toggle("ok", !!readBests()[i]);
-      el.setAttribute("aria-selected", String(i === level));
-      el.setAttribute("aria-disabled", String(locked));
-      el.tabIndex = locked ? -1 : 0;
-    }
-    lvLabel.innerHTML = "第 <em>" + (level + 1) + "</em> 关 / 共 " + LEVELS + " 关";
-  }
+  function paintRack(){var bests=readBests();for(var j=0;j<9;j++){var i=chapter*9+j,el=levelsEl.children[j],locked=i>=unlocked;el.classList.toggle('locked',locked);el.classList.toggle('ok',!!bests[i]);el.setAttribute('aria-selected',String(i===level));el.setAttribute('aria-disabled',String(locked));el.tabIndex=locked?-1:0}lvLabel.innerHTML='第 <em>'+levelName(level)+'</em> 关 / 本章 9 关';Array.from(chaptersEl.children).forEach(function(el,c){var def=CHAPTERS[c],done=0;for(var k=c*9;k<c*9+9;k++)if(bests[k])done++;el.classList.toggle('active',c===chapter);el.classList.toggle('locked',def.coming||c*9>=unlocked);el.setAttribute('aria-pressed',String(c===chapter));el.querySelector('span').textContent=def.coming?'敬请期待':def.grid+' × '+def.grid+' · '+done+' / 9'+(c*9>=unlocked?' · 待解锁':'')})}
+  function buildRack(){levelsEl.innerHTML='';for(var j=0;j<9;j++)(function(idx){var global=chapter*9+idx,b=document.createElement('button');b.type='button';b.className='lv';b.setAttribute('role','tab');b.setAttribute('aria-label','第'+levelName(global)+'关 '+TITLES[global]);b.innerHTML='<span class="thumb"></span><span class="tick">✓</span><i>'+String(idx+1).padStart(2,'0')+'</i>';b.querySelector('.thumb').style.backgroundImage='url('+IMGS[global]+')';b.addEventListener('click',function(){gotoLevel(global)});levelsEl.appendChild(b)})(j)}
 
   /* ── moves ───────────────────────────────── */
   function swap(from, to) {
@@ -1092,7 +1110,7 @@ var _hmt = _hmt || [];
       unlocked = Math.min(LEVELS, level + 2);
       saveUnlock();
     }
-    board.classList.add("is-solved");
+    board.classList.add("is-solved");updatePeekLabel();
     sfxWin();
     if (wasLockedNext) setTimeout(sfxUnlock, 300);
     paintRack();
@@ -1101,22 +1119,24 @@ var _hmt = _hmt || [];
     var btnNext = document.getElementById("btnNext");
     var isFinal = !hasNext;
 
+    var wonRound=roundId;
     setTimeout(function () {
+      if(wonRound!==roundId||!solved)return;
       document.getElementById("winTime").textContent = fmt(ms);
       document.getElementById("winMoves").textContent = String(moves);
-      document.getElementById("winTitle").textContent = isFinal ? "全部通关" : "第 " + (level + 1) + " 关完成";
+      document.getElementById("winTitle").textContent = isFinal ? "全部通关" : "第 " + levelName(level) + " 关完成";
       var desc;
       if (isFinal) {
         desc = record
-          ? "全部清完 · 点 ✕ 关掉此框看完整图片"
-          : "全部清完 · 点 ✕ 关掉此框，图片就在后面";
+          ? "当前18关全部完成 · 第三章即将开放 · 点 ✕ 关掉此框看完整图片"
+          : "当前18关全部完成 · 第三章即将开放 · 点 ✕ 关掉此框，图片就在后面";
       } else if (wasLockedNext) {
-        desc = "已解锁第 " + (level + 2) + " 关" + (record ? "，刷新纪录。" : "。") + " 点 ✕ 看完整图片";
+        desc = "已解锁第 " + levelName(level+1) + " 关" + (record ? "，刷新纪录。" : "。") + " 点 ✕ 看完整图片";
       } else {
         desc = record ? "新纪录 · 点 ✕ 关掉此框看完整图片" : "点 ✕ 关掉此框，看完整图片";
       }
       document.getElementById("winDesc").textContent = desc;
-      btnNext.textContent = isFinal ? "从头再玩" : "进入第 " + (level + 2) + " 关";
+      btnNext.textContent = isFinal ? "从头再玩" : ((level+1)%9===0?"开启第二章":"进入第 " + levelName(level+1) + " 关");
       placeWin();
       winEl.classList.add("on");
       burst();
@@ -1236,7 +1256,7 @@ var _hmt = _hmt || [];
       tone(240, .16, 0, .05, "triangle");
       return;
     }
-    level = i;
+    peek(false);level=i;chapter=Math.floor(i/9);N=CHAPTERS[chapter].grid;TOTAL=N*N;board.style.setProperty("--grid",String(N));board.setAttribute("aria-label",N+"乘"+N+"拼图，共"+TOTAL+"块");document.getElementById("pictureTitle").textContent=levelName(i)+" · "+TITLES[i];document.getElementById("difficulty").textContent=TOTAL+"块 · "+["入门","进阶"][chapter];buildRack();
     // the board shape follows each photo so nothing is ever stretched
     board.style.setProperty("--ar", String(ASPECTS[i] || 0.75));
     document.getElementById("bgBlur").style.backgroundImage = "url(" + IMGS[i] + ")";
@@ -1320,19 +1340,9 @@ var _hmt = _hmt || [];
 
   /* ── controls ────────────────────────────── */
   var btnPeek = document.getElementById("btnPeek");
-  function peek(on) {
-    if (peekBusy === on) return;
-    peekBusy = on;
-    peekEl.classList.toggle("on", on);
-  }
-  btnPeek.addEventListener("pointerdown", function (e) { e.preventDefault(); peek(true); });
-  ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) {
-    btnPeek.addEventListener(ev, function () { peek(false); });
-  });
-  btnPeek.addEventListener("keydown", function (e) {
-    if (e.key === " " || e.key === "Enter") { e.preventDefault(); peek(true); }
-  });
-  btnPeek.addEventListener("keyup", function () { peek(false); });
+  function updatePeekLabel(){if(btnPeek)btnPeek.textContent=solved?'查看原图':Number.isFinite(peeksLeft)?'原图提示 · '+peeksLeft+'/'+CHAPTERS[chapter].peeks:'按住看原图'}
+ function peek(on){if(!on){peekBusy=false;clearTimeout(peekTimer);peekEl.classList.remove('on');return}if(peekBusy)return;if(!solved&&peeksLeft<=0){toast('本局提示已用完，仍可使用编号');return}if(!solved&&Number.isFinite(peeksLeft))peeksLeft--;peekBusy=true;peekEl.classList.add('on');updatePeekLabel();if(!solved&&chapter>0)peekTimer=setTimeout(function(){peek(false)},1500)}
+ btnPeek.addEventListener('pointerdown',function(e){e.preventDefault();peek(true)});['pointerup','pointerleave','pointercancel'].forEach(function(ev){btnPeek.addEventListener(ev,function(){peek(false)})});btnPeek.addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();peek(true)}});btnPeek.addEventListener('keyup',function(){peek(false)});window.addEventListener('blur',function(){peek(false)});
 
   var btnNum = document.getElementById("btnNum");
   btnNum.addEventListener("click", function () {
@@ -1367,23 +1377,7 @@ var _hmt = _hmt || [];
   /* ── boot ────────────────────────────────── */
   loadProgress();
 
-  for (var i = 0; i < LEVELS; i++) {
-    (function (idx) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "lv";
-      b.setAttribute("role", "tab");
-      b.setAttribute("aria-label", "第 " + (idx + 1) + " 关");
-      // the picture lives in a child layer so it can stay blurred until cleared
-      b.innerHTML = '<span class="tick">✓</span><i>' + (idx < 9 ? "0" : "") + (idx + 1) + "</i>";
-      var thumb = document.createElement("span");
-      thumb.className = "thumb";
-      thumb.style.backgroundImage = "url(" + IMGS[idx] + ")";
-      b.insertBefore(thumb, b.firstChild);
-      b.addEventListener("click", function () { gotoLevel(idx); });
-      levelsEl.appendChild(b);
-    })(i);
-  }
+  CHAPTERS.forEach(function(c,idx){var b=document.createElement('button');b.type='button';b.className='chapter';b.innerHTML='<small>CHAPTER 0'+(idx+1)+'</small><strong>'+c.name+'</strong><span></span>';b.addEventListener('click',function(){if(c.coming){toast('第三章即将开放');return}if(idx*9>=unlocked){toast('完成上一章9关后解锁');return}gotoLevel(idx===Math.floor((unlocked-1)/9)?Math.min(unlocked-1,idx*9+8):idx*9)});chaptersEl.appendChild(b)});
 
   // Fit the board so the whole page never scrolls on any viewport.
   function fit() {
@@ -1399,7 +1393,7 @@ var _hmt = _hmt || [];
   var rt;
   window.addEventListener("resize", function () {
     clearTimeout(rt);
-    rt = setTimeout(function () { layout(); fit(); }, 80);
+    rt = setTimeout(function () { layout(); fit(); setTimeout(fit,250); }, 80);
   });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
@@ -1414,6 +1408,9 @@ var _hmt = _hmt || [];
     get solved() { return solved; },
     get level() { return level; },
     get unlocked() { return unlocked; },
+    get grid() { return N; },
+    get chapter() { return chapter; },
+    get peeksLeft() { return peeksLeft; },
     gotoLevel: gotoLevel,
     resetProgress: function () {
       unlocked = 1;
