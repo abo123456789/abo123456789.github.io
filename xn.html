@@ -47,7 +47,7 @@ p{margin:.9em 0 0;font-size:clamp(15px,2.4vw,22px);letter-spacing:.2em;color:var
 <div class="vig"></div>
 <div class="txt"><h1>新春快乐</h1><p>瑞雪兆丰年，岁岁皆平安</p><div class="cd" id="cd"><div class="cdl" id="cdl"></div><div class="cdt" id="cdt"><span><b id="cdD">--</b><em>天</em></span><span><b id="cdH">--</b><em>时</em></span><span><b id="cdM">--</b><em>分</em></span><span><b id="cdS">--</b><em>秒</em></span></div><div class="cdn" id="cdn"></div></div></div>
 <div class="poem"><div>瑞雪迎春福满门</div><div>红灯映岁喜盈家</div></div>
-<div class="hint">移动鼠标改变风向，点击放飞一盏孔明灯，首次点击后自动播放音乐</div>
+<div class="hint">移动鼠标改变风向，点击放飞孔明灯；若浏览器拦截自动播放，点击画面开启音乐</div>
 <div class="ctl" role="group" aria-label="雪量">
 <button data-d=".45" aria-pressed="false">微雪</button>
 <button data-d="1" aria-pressed="false">飘雪</button>
@@ -266,16 +266,16 @@ const nb=AC.createBuffer(1,AC.sampleRate*4,AC.sampleRate),nd=nb.getChannelData(0
 const ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;windF=AC.createBiquadFilter();windF.type='bandpass';windF.frequency.value=300;windF.Q.value=.6;
 windG=AC.createGain();windG.gain.value=.08;ns.connect(windF);windF.connect(windG);windG.connect(master);ns.start()}
 const snd=document.getElementById('snd');
-async function setMusic(on){if(!AC)initAudio();if(on&&musicOn&&timer)return;if(AC.state==='suspended')await AC.resume();musicOn=on;
+async function setMusic(on){if(!AC)initAudio();if(on&&AC.state!=='running'){try{await AC.resume()}catch{return false}if(AC.state!=='running')return false}if(on&&musicOn&&timer)return true;musicOn=on;
 snd.setAttribute('aria-pressed',musicOn);snd.textContent=musicOn?'关闭音乐':'开启音乐';
 master.gain.setTargetAtTime(musicOn?.9:0,AC.currentTime,musicOn?1.2:.3);
-if(musicOn){clearInterval(timer);nextT=AC.currentTime+.15;timer=setInterval(sched,200)}else{clearInterval(timer);timer=null}}
+if(musicOn){clearInterval(timer);nextT=AC.currentTime+.15;timer=setInterval(sched,200)}else{clearInterval(timer);timer=null}return true}
 let userSet=false;
 snd.addEventListener('click',()=>{userSet=true;setMusic(!musicOn)});
 const EV=['pointerdown','pointerup','keydown','touchend'];
 const unl=async e=>{if(e.target&&e.target.closest&&e.target.closest('#snd')){EV.forEach(v=>removeEventListener(v,unl,true));return}
 if(!userSet)await setMusic(true);if(AC.state==='running')EV.forEach(v=>removeEventListener(v,unl,true))};
-initAudio();if(AC.state==='running')setMusic(true);else EV.forEach(v=>addEventListener(v,unl,true));
+initAudio();EV.forEach(v=>addEventListener(v,unl,true));setMusic(true).then(started=>{if(started)EV.forEach(v=>removeEventListener(v,unl,true))});
 document.addEventListener('visibilitychange',()=>{if(!AC||!musicOn)return;if(document.hidden){AC.suspend()}else{AC.resume();nextT=Math.max(nextT,AC.currentTime+.1)}});
 const gc={};
 function glyphPts(ch){if(gc[ch])return gc[ch];const c=document.createElement('canvas');c.width=c.height=72;const g=c.getContext('2d');g.font=`62px 'Ma Shan Zheng','KaiTi',serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(ch,36,38);
